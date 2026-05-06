@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Diduu!!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#c9a96e;--gold-light:#e8d5aa;--gold-dark:#9e7d4a;
+  --bg:#0d1710;--bg-mid:#131e15;--bg-card:#192118;
+  --blush:#f0ddd6;--blush-deep:#d9a89a;--cream:#faf5ef;
+  --text:#f0ede8;--muted:#8a8278;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',serif;overflow-x:hidden}
+
+/* ─ CANVAS STARS ─ */
+#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.6}
+
+/* ─ PETALS ─ */
+.petal-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.petal{position:absolute;top:-60px;border-radius:50% 50% 50% 0;opacity:0;animation:fall linear infinite}
+@keyframes fall{
+  0%{opacity:0;transform:translateY(-60px) rotate(0deg) translateX(0)}
+  5%{opacity:0.5}
+  50%{transform:translateY(50vh) rotate(200deg) translateX(30px)}
+  90%{opacity:0.35}
+  100%{opacity:0;transform:translateY(108vh) rotate(400deg) translateX(-20px)}
+}
+
+/* ─ REVEAL ─ */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.9s ease,transform 0.9s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity 0.9s ease,transform 0.9s ease}
+.reveal-left.visible{opacity:1;transform:none}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity 0.9s ease,transform 0.9s ease}
+.reveal-right.visible{opacity:1;transform:none}
+
+/* ─ HERO ─ */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px;overflow:hidden}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 40%,rgba(201,169,110,0.10) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 70%,rgba(201,169,110,0.05) 0%,transparent 60%);pointer-events:none}
+.hero-tag{font-family:'Josefin Sans',sans-serif;font-weight:200;font-size:11px;letter-spacing:7px;color:var(--gold);text-transform:uppercase;margin-bottom:32px;opacity:0;animation:fadeUp 1s ease forwards 0.3s}
+.hero-ornament{display:flex;align-items:center;gap:16px;margin-bottom:28px;opacity:0;animation:fadeUp 1s ease forwards 0.5s}
+.hero-ornament span{display:block;height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero-ornament .dia{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(60px,11vw,118px);font-weight:700;line-height:.95;letter-spacing:-2px;color:var(--cream);opacity:0;animation:fadeUp 1.2s ease forwards 0.7s}
+.hero-title em{font-style:italic;color:var(--gold);display:block}
+.hero-sub{font-size:clamp(17px,2.5vw,24px);font-weight:300;font-style:italic;color:var(--blush);margin-top:28px;letter-spacing:.5px;opacity:0;animation:fadeUp 1s ease forwards 1.1s}
+.hero-date{font-family:'Josefin Sans',sans-serif;font-weight:200;font-size:11px;letter-spacing:8px;color:var(--gold);text-transform:uppercase;margin-top:36px;opacity:0;animation:fadeUp 1s ease forwards 1.4s}
+
+/* sparkles */
+.sparkle-ring{position:absolute;width:340px;height:340px;border:1px solid rgba(201,169,110,0.08);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;animation:spin 30s linear infinite}
+.sparkle-ring-2{width:520px;height:520px;border-color:rgba(201,169,110,0.05);animation-duration:50s;animation-direction:reverse}
+.sparkle-ring-3{width:700px;height:700px;border-color:rgba(201,169,110,0.03);animation-duration:70s}
+.sparkle-dot{position:absolute;width:4px;height:4px;background:var(--gold);border-radius:50%;animation:twinkle 3s ease infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+.scroll-hint{position:absolute;bottom:40px;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeUp 1s ease forwards 2.2s}
+.scroll-hint p{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase}
+.scroll-bar{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);animation:breathe 2s ease infinite}
+@keyframes breathe{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ─ MARQUEE ─ */
+.marquee-wrap{overflow:hidden;border-top:1px solid rgba(201,169,110,.15);border-bottom:1px solid rgba(201,169,110,.15);padding:18px 0;background:var(--bg-mid);position:relative;z-index:1}
+.marquee-track{display:flex;gap:0;width:max-content;animation:marquee 28s linear infinite}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--gold-light);white-space:nowrap;padding:0 40px}
+.marquee-sep{color:rgba(201,169,110,.4);font-size:12px;padding:0 8px;align-self:center}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ─ SECTION COMMONS ─ */
+section{position:relative;z-index:1;padding:100px 24px}
+.inner{max-width:980px;margin:0 auto}
+.s-tag{font-family:'Josefin Sans',sans-serif;font-weight:200;font-size:10px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:14px}
+.s-title{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:600;line-height:1.1;color:var(--cream);margin-bottom:18px}
+.s-title em{font-style:italic;color:var(--gold)}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0 52px}
+.divider span{flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.divider .gem{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+/* ─ TRAITS ─ */
+.traits-section{background:var(--bg)}
+.traits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.12)}
+.trait-cell{padding:36px 28px;background:var(--bg);transition:background .3s}
+.trait-cell:hover{background:rgba(201,169,110,.04)}
+.trait-icon{font-size:24px;margin-bottom:14px;display:block}
+.trait-cell h3{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--gold);margin-bottom:8px}
+.trait-cell p{font-size:15px;font-weight:300;color:var(--muted);line-height:1.65}
+
+/* ─ PHOTOS ─ */
+.photo-section{background:var(--bg-mid);border-top:1px solid rgba(201,169,110,.1)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.photo-frame{position:relative;overflow:hidden;border-radius:2px;border:1px solid rgba(201,169,110,.2);aspect-ratio:1/1;background:var(--bg-card);cursor:pointer;transition:transform .4s ease,border-color .3s}
+.photo-frame:hover{transform:scale(1.015);border-color:rgba(201,169,110,.6)}
+.photo-frame.tall{grid-row:span 2;aspect-ratio:unset}
+.photo-frame.wide{grid-column:span 2;aspect-ratio:16/9}
+.photo-frame img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;background:var(--bg-card)}
+.photo-frame .ph-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:0}
+.ph-icon{width:38px;height:38px;border:1px solid rgba(201,169,110,.35);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ph-icon::before{content:'';width:14px;height:10px;background:rgba(201,169,110,.3);border-radius:1px}
+.ph-placeholder p{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(201,169,110,.45);text-transform:uppercase;text-align:center;padding:0 10px}
+
+/* ─ TIMELINE ─ */
+.timeline-section{background:var(--bg)}
+.timeline{position:relative;margin-top:20px}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,169,110,.3) 10%,rgba(201,169,110,.3) 90%,transparent);transform:translateX(-50%)}
+.t-item{display:flex;align-items:center;gap:40px;margin-bottom:70px;position:relative}
+.t-item:nth-child(even){flex-direction:row-reverse}
+.t-card{flex:1;border:1px solid rgba(201,169,110,.2);padding:30px 28px;background:rgba(201,169,110,.03);border-radius:2px;transition:border-color .3s,background .3s;position:relative}
+.t-card:hover{border-color:rgba(201,169,110,.45);background:rgba(201,169,110,.06)}
+.t-card::after{content:'';position:absolute;top:50%;width:20px;height:1px;background:rgba(201,169,110,.35)}
+.t-item:nth-child(odd) .t-card::after{right:-21px}
+.t-item:nth-child(even) .t-card::after{left:-21px}
+.t-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:var(--bg);flex-shrink:0;z-index:1;position:relative}
+.t-dot::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(201,169,110,.25)}
+.t-spacer{flex:1}
+.t-label{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
+.t-card h3{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--cream);margin-bottom:8px}
+.t-card p{font-size:15px;font-weight:300;color:var(--muted);line-height:1.7}
+
+/* ─ MESSAGE ─ */
+.message-section{background:var(--bg-mid);border-top:1px solid rgba(201,169,110,.1);text-align:center}
+.message-section .inner{max-width:720px}
+.big-quote{font-family:'Playfair Display',serif;font-size:130px;line-height:.5;color:rgba(201,169,110,.1);display:block;margin-bottom:20px}
+.msg-body{font-size:clamp(18px,2.5vw,25px);font-style:italic;font-weight:300;color:var(--blush);line-height:1.85;margin-bottom:36px}
+.msg-sig{font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:var(--gold)}
+
+/* ─ PLAYLIST ─ */
+.playlist-section{background:var(--bg)}
+.playlist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}
+.song-card{display:flex;align-items:center;gap:16px;border:1px solid rgba(201,169,110,.18);padding:18px 20px;background:rgba(201,169,110,.02);border-radius:2px;transition:border-color .3s,background .3s;cursor:default}
+.song-card:hover{border-color:rgba(201,169,110,.5);background:rgba(201,169,110,.06)}
+.song-art{width:48px;height:48px;border-radius:2px;background:linear-gradient(135deg,rgba(201,169,110,.25),rgba(201,169,110,.08));flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(201,169,110,.2)}
+.song-info{flex:1;min-width:0}
+.song-title{font-family:'Playfair Display',serif;font-style:italic;font-size:16px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.song-dur{font-family:'Josefin Sans',sans-serif;font-size:12px;color:rgba(201,169,110,.5);margin-left:auto;flex-shrink:0}
+
+/* ─ WISHES ─ */
+.wishes-section{background:var(--bg-mid);border-top:1px solid rgba(201,169,110,.1)}
+.wishes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.wish-card{border:1px solid rgba(201,169,110,.18);padding:32px 28px;background:rgba(201,169,110,.03);position:relative;border-radius:2px;transition:border-color .3s,background .3s;overflow:hidden}
+.wish-card:hover{border-color:rgba(201,169,110,.45);background:rgba(201,169,110,.06)}
+.wish-card::before{content:'';position:absolute;bottom:0;right:0;width:80px;height:80px;border-top:1px solid rgba(201,169,110,.08);border-left:1px solid rgba(201,169,110,.08);border-radius:80px 0 0 0;pointer-events:none}
+.wish-num{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;color:rgba(201,169,110,.12);line-height:1;position:absolute;top:12px;right:18px}
+.wish-card h3{font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--gold);margin-bottom:10px}
+.wish-card p{font-size:15px;font-weight:300;color:var(--muted);line-height:1.7}
+
+/* ─ FOOTER ─ */
+footer{text-align:center;padding:70px 24px 60px;background:var(--bg);border-top:1px solid rgba(201,169,110,.15);position:relative;z-index:1;overflow:hidden}
+.footer-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 100%,rgba(201,169,110,.06) 0%,transparent 70%);pointer-events:none}
+.footer-title{font-family:'Playfair Display',serif;font-size:36px;font-style:italic;color:var(--gold);margin-bottom:14px;position:relative}
+.footer-ornament{display:flex;align-items:center;gap:12px;justify-content:center;margin:18px auto;max-width:220px}
+.footer-ornament span{flex:1;height:1px;background:rgba(201,169,110,.3)}
+.footer-ornament .gem{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+footer p.sub{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;position:relative}
+.made-with{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(201,169,110,.55);margin-top:28px;letter-spacing:.5px;position:relative}
+.export-wrap{margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.export-btn{font-family:'Josefin Sans',sans-serif;font-weight:300;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);background:transparent;border:1px solid rgba(201,169,110,.4);padding:14px 32px;cursor:pointer;transition:background .3s,border-color .3s,transform .2s;border-radius:1px}
+.export-btn:hover{background:rgba(201,169,110,.1);border-color:var(--gold);transform:translateY(-2px)}
+.export-btn:active{transform:translateY(0)}
+.export-hint{font-family:'Josefin Sans',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(168,160,144,.45);text-transform:uppercase}
+.footer-hearts{display:flex;justify-content:center;gap:10px;margin-top:28px;font-size:16px;color:rgba(201,169,110,.4)}
+
+@media(max-width:640px){
+  .photo-grid{grid-template-columns:repeat(2,1fr)}
+  .photo-frame.wide{grid-column:span 2}
+  .photo-frame.tall{grid-row:span 1;aspect-ratio:1/1}
+  .timeline::before{left:20px}
+  .t-item,.t-item:nth-child(even){flex-direction:column;align-items:flex-start;padding-left:48px}
+  .t-dot{position:absolute;left:14px;top:28px}
+  .t-card::after,.t-item:nth-child(even) .t-card::after{display:none}
+  .t-spacer{display:none}
+  .sparkle-ring,.sparkle-ring-2,.sparkle-ring-3{display:none}
+}
+
+/* ─ MUSIC PLAYER ─ */
+.music-player{
+  position:fixed;bottom:32px;right:32px;z-index:999;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(13,23,16,0.92);
+  border:1px solid rgba(201,169,110,0.35);
+  border-radius:60px;
+  padding:12px 22px 12px 14px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 40px rgba(0,0,0,0.5),0 0 0 1px rgba(201,169,110,0.08);
+  transition:transform .3s ease,box-shadow .3s ease;
+  cursor:default;
+}
+.music-player:hover{transform:translateY(-3px);box-shadow:0 14px 50px rgba(0,0,0,0.6),0 0 0 1px rgba(201,169,110,0.2)}
+.music-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:transform .2s ease,filter .2s;
+  box-shadow:0 4px 16px rgba(201,169,110,0.3);
+}
+.music-btn:hover{transform:scale(1.1);filter:brightness(1.15)}
+.music-btn:active{transform:scale(0.95)}
+.music-btn svg{width:16px;height:16px;fill:var(--bg);transition:opacity .2s}
+.music-info{display:flex;flex-direction:column;gap:3px}
+.music-title{font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:var(--cream);white-space:nowrap}
+.music-label{font-family:'Josefin Sans',sans-serif;font-size:9px;letter-spacing:3px;color:rgba(201,169,110,0.55);text-transform:uppercase}
+.music-bars{display:flex;align-items:flex-end;gap:3px;height:18px;margin-left:4px}
+.music-bars span{
+  display:block;width:3px;border-radius:2px;
+  background:var(--gold);
+  animation:bar-dance .8s ease infinite;
+  transform-origin:bottom;
+}
+.music-bars span:nth-child(1){height:8px;animation-delay:0s}
+.music-bars span:nth-child(2){height:14px;animation-delay:.15s}
+.music-bars span:nth-child(3){height:10px;animation-delay:.3s}
+.music-bars span:nth-child(4){height:16px;animation-delay:.1s}
+.music-bars span:nth-child(5){height:6px;animation-delay:.25s}
+.music-bars.paused span{animation-play-state:paused;opacity:0.3}
+@keyframes bar-dance{
+  0%,100%{transform:scaleY(1)}
+  50%{transform:scaleY(1.8)}
+}
+@media(max-width:640px){
+  .music-player{bottom:20px;right:16px;padding:10px 16px 10px 10px;gap:10px}
+  .music-btn{width:36px;height:36px}
+  .music-title{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div class="petal-layer" id="petalLayer"></div>
+
+<!-- ── MUSIC PLAYER ── -->
+<div class="music-player" id="musicPlayer">
+  <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Play Happy Birthday">
+    <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+  </button>
+  <div class="music-info">
+    <span class="music-title">Happy Birthday ♪</span>
+    <span class="music-label">For Niharika Didu</span>
+  </div>
+  <div class="music-bars paused" id="musicBars">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="sparkle-ring">
+    <div class="sparkle-dot" style="top:-2px;left:50%;animation-delay:0s"></div>
+    <div class="sparkle-dot" style="bottom:-2px;left:50%;animation-delay:1s"></div>
+    <div class="sparkle-dot" style="left:-2px;top:50%;animation-delay:2s"></div>
+    <div class="sparkle-dot" style="right:-2px;top:50%;animation-delay:.5s"></div>
+  </div>
+  <div class="sparkle-ring sparkle-ring-2"></div>
+  <div class="sparkle-ring sparkle-ring-3"></div>
+  <p class="hero-tag">A celebration for someone extraordinary</p>
+  <div class="hero-ornament"><span></span><div class="dia"></div><span></span></div>
+  <h1 class="hero-title">Happy<em>Birthday</em><em>Didi!!</em></h1>
+  <p class="hero-sub">Wishing you a day as radiant as your soul</p>
+  <p class="hero-date">The Seventh of May</p>
+  <div class="scroll-hint"><p>Scroll</p><div class="scroll-bar"></div></div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- ── TRAITS ── -->
+<section class="traits-section">
+  <div class="inner">
+    <span class="s-tag reveal">The one &amp; only</span>
+    <h2 class="s-title reveal">She is <em>Anything</em></h2>
+    <div class="divider reveal"><span></span><div class="gem"></div><span style="background:linear-gradient(90deg,transparent,var(--gold))"></span></div>
+    <div class="traits-grid">
+      <div class="trait-cell reveal"><span class="trait-icon">✦</span><h3>Radiant</h3><p>Every room brightens the moment she walks in — her warmth is something you can feel before she speaks.</p></div>
+      <div class="trait-cell reveal" style="transition-delay:.1s"><span class="trait-icon">✦</span><h3>Fearless</h3><p>She chases what she loves with a boldness that quietly inspires everyone around her.</p></div>
+      <div class="trait-cell reveal" style="transition-delay:.2s"><span class="trait-icon">✦</span><h3>Tender</h3><p>Her kindness is not a performance — it is simply who she is, woven into every small gesture.</p></div>
+      <div class="trait-cell reveal" style="transition-delay:.3s"><span class="trait-icon">✦</span><h3>Brilliant</h3><p>Sharp, curious, and wise — she sees the world in ways that make you think differently too.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PHOTOS ── -->
+<section class="photo-section">
+  <div class="inner">
+    <span class="s-tag reveal">Gallery</span>
+    <h2 class="s-title reveal">Your <em>Moments</em></h2>
+    <div class="divider reveal"><span></span><div class="gem"></div><span style="background:linear-gradient(90deg,transparent,var(--gold))"></span></div>
+    <div class="photo-grid">
+      <div class="photo-frame tall reveal-left">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 1</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img2.jpg" alt="Gallery Photo 1" onerror="this.style.opacity='0'">
+      </div>
+      <div class="photo-frame reveal">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 2</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img1.jpg" alt="Gallery Photo 2" onerror="this.style.opacity='0'">
+      </div>
+      <div class="photo-frame reveal" style="transition-delay:.1s">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 3</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img3.jpg" alt="Gallery Photo 3" onerror="this.style.opacity='0'">
+      </div>
+      <div class="photo-frame wide reveal">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 4</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img5.jpg" alt="Gallery Photo 4" onerror="this.style.opacity='0'">
+      </div>
+      <div class="photo-frame reveal-right">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 5</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img4.jpg" alt="Gallery Photo 5" onerror="this.style.opacity='0'">
+      </div>
+      <div class="photo-frame reveal-right" style="transition-delay:.1s">
+        <div class="ph-placeholder"><div class="ph-icon"></div><p>Photo 6</p></div>
+        <!-- PROMPT: Add your photo URL in the src="" attribute below -->
+        <img src="img6.jpg" alt="Gallery Photo 6" onerror="this.style.opacity='0'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TIMELINE ── -->
+<section class="timeline-section">
+  <div class="inner">
+    <span class="s-tag reveal">A story worth telling</span>
+    <h2 class="s-title reveal">Chapters of <em>you</em></h2>
+    <div class="divider reveal"><span></span><div class="gem"></div><span style="background:linear-gradient(90deg,transparent,var(--gold))"></span></div>
+    <div class="timeline">
+      <div class="t-item">
+        <div class="t-card reveal-left">
+          <span class="t-label">The beginning</span>
+          <h3>The day you arrived</h3>
+          <p>The world became a little brighter, a little softer, and infinitely more interesting the day you were born.</p>
+        </div>
+        <div class="t-dot"></div>
+        <div class="t-spacer"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-spacer"></div>
+        <div class="t-dot"></div>
+        <div class="t-card reveal-right">
+          <span class="t-label">Growing up</span>
+          <h3>Childhood adventures</h3>
+          <p>The laughter, the mischief, the secrets shared — memories that live on as the best stories we tell.</p>
+        </div>
+      </div>
+      <div class="t-item">
+        <div class="t-card reveal-left">
+          <span class="t-label">Finding yourself</span>
+          <h3>The woman you became</h3>
+          <p>Watching you grow into your full self has been one of the greatest privileges of my life.</p>
+        </div>
+        <div class="t-dot"></div>
+        <div class="t-spacer"></div>
+      </div>
+      <div class="t-item">
+        <div class="t-spacer"></div>
+        <div class="t-dot"></div>
+        <div class="t-card reveal-right">
+          <span class="t-label">Right now</span>
+          <h3>This beautiful chapter</h3>
+          <p>Today we pause, celebrate, and remind you: the best chapters are still being written, and they will be extraordinary.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MESSAGE ── -->
+<section class="message-section">
+  <div class="inner">
+    <span class="s-tag reveal">A note with love</span>
+    <span class="big-quote reveal">"</span>
+    <p class="msg-body reveal">To my incredible sister — you light up every room you walk into, and every day I get to call you family is a gift I will never take for granted. May this birthday bring you everything you deserve: laughter without limits, love without conditions, and joy that echoes all year long.</p>
+    <p class="msg-sig reveal">— With all the love in the world ♡</p>
+  </div>
+</section>
+
+<!-- ── PLAYLIST ── -->
+<section class="playlist-section">
+  <div class="inner">
+    <span class="s-tag reveal">Songs for your day</span>
+    <h2 class="s-title reveal">A <em>playlist</em> for you</h2>
+    <div class="divider reveal"><span></span><div class="gem"></div><span style="background:linear-gradient(90deg,transparent,var(--gold))"></span></div>
+    <div class="playlist-grid">
+      <div class="song-card reveal"><div class="song-art">♪</div><div class="song-info"><div class="song-title">SOFTLY</div><div class="song-artist">Karan Ajula</div></div><span class="song-dur">2:51</span></div>
+      <div class="song-card reveal" style="transition-delay:.1s"><div class="song-art">♫</div><div class="song-info"><div class="song-title">LOVER</div><div class="song-artist">Taylor Swift</div></div><span class="song-dur">3:41</span></div>
+      <div class="song-card reveal" style="transition-delay:.2s"><div class="song-art">♪</div><div class="song-info"><div class="song-title">BOYFRIEND</div><div class="song-artist">Karan Ajula</div></div><span class="song-dur">3:30</span></div>
+      <div class="song-card reveal" style="transition-delay:.3s"><div class="song-art">♫</div><div class="song-info"><div class="song-title">HASS HASS</div><div class="song-artist">Diljit Dosanjh</div></div><span class="song-dur">2:33</span></div>
+      <div class="song-card reveal" style="transition-delay:.1s"><div class="song-art">♪</div><div class="song-info"><div class="song-title">SHEESHA</div><div class="song-artist">Mittar Ror</div></div><span class="song-dur">3:15</span></div>
+      <div class="song-card reveal" style="transition-delay:.2s"><div class="song-art">♫</div><div class="song-info"><div class="song-title">BARIAN</div><div class="song-artist">Banjaare</div></div><span class="song-dur">2:31</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WISHES ── -->
+<section class="wishes-section">
+  <div class="inner">
+    <span class="s-tag reveal">Birthday wishes for you</span>
+    <h2 class="s-title reveal">May this year <em>bring</em></h2>
+    <div class="divider reveal"><span></span><div class="gem"></div><span style="background:linear-gradient(90deg,transparent,var(--gold))"></span></div>
+    <div class="wishes-grid">
+      <div class="wish-card reveal"><span class="wish-num">01</span><h3>Endless Joy</h3><p>Days filled with laughter, warmth, and moments that make your heart sing.</p></div>
+      <div class="wish-card reveal" style="transition-delay:.1s"><span class="wish-num">02</span><h3>Deep Love</h3><p>Surrounded by the people who cherish you most, feeling treasured every single day.</p></div>
+      <div class="wish-card reveal" style="transition-delay:.2s"><span class="wish-num">03</span><h3>Wild Adventures</h3><p>Courage to chase every dream you hold dear, and roads that lead to beautiful discoveries.</p></div>
+      <div class="wish-card reveal" style="transition-delay:.3s"><span class="wish-num">04</span><h3>Good Health</h3><p>A body and soul that are strong and radiant, ready to embrace all life offers you.</p></div>
+      <div class="wish-card reveal" style="transition-delay:.1s"><span class="wish-num">05</span><h3>Bright Success</h3><p>Every goal you reach for falling exactly into place, because you deserve to shine.</p></div>
+      <div class="wish-card reveal" style="transition-delay:.2s"><span class="wish-num">06</span><h3>Sweet Peace</h3><p>Quiet mornings, grateful evenings, and a heart that always finds contentment.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-bg"></div>
+  <p class="footer-title reveal">Happy Birthday, Niharika Didu</p>
+  <div class="footer-ornament reveal"><span></span><div class="gem"></div><span></span></div>
+  <p class="sub reveal">May 7th &nbsp;·&nbsp; A day only for you</p>
+  <div class="footer-hearts reveal">✦ &nbsp; ♡ &nbsp; ✦ &nbsp; ♡ &nbsp; ✦</div>
+  <p class="made-with reveal">Made with love, from Axhit ♡</p>
+</footer>
+
+<script>
+// ── STARS ──
+(function(){
+  const c=document.getElementById('starCanvas');
+  const ctx=c.getContext('2d');
+  let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;stars=[];for(let i=0;i<120;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:.5+Math.random()*1.2,a:Math.random(),d:0.003+Math.random()*0.006})}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.a+=s.d;if(s.a>1||s.a<0)s.d*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,169,110,${s.a*0.7})`;ctx.fill()});requestAnimationFrame(draw)}
+  resize();window.addEventListener('resize',resize);draw();
+})();
+
+// ── PETALS ──
+(function(){
+  const colors=['#c9a96e','#e8d5aa','#f0ddd6','#d9a89a','#9e7d4a'];
+  const layer=document.getElementById('petalLayer');
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');
+    p.className='petal';
+    const s=7+Math.random()*12;
+    p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*1.4}px;background:${colors[i%colors.length]};animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*15}s;border-radius:${40+Math.random()*30}% ${40+Math.random()*30}% ${40+Math.random()*30}% 0;opacity:0`;
+    layer.appendChild(p);
+  }
+})();
+
+// ── MARQUEE ──
+(function(){
+  const words=['Kind ✦','Beautiful ✦','Brave ✦','Brilliant ✦','Radiant ✦','Loved ✦','Joyful ✦','Remarkable ✦','Wonderful ✦','Cherished ✦'];
+  const track=document.getElementById('marqueeTrack');
+  const html=words.map(w=>`<span class="marquee-item">${w}</span>`).join('');
+  track.innerHTML=html+html; // duplicate for seamless loop
+})();
+
+// ── SCROLL REVEAL ──
+(function(){
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>obs.observe(el));
+})();
+
+// ── HAPPY BIRTHDAY MUSIC (Web Audio API) ──
+let audioCtx=null, isPlaying=false, scheduledNodes=[], loopTimer=null;
+
+// Happy Birthday notes: [frequency, duration_beats]
+const BPM=88, BEAT=60/BPM;
+const C4=261.63,D4=293.66,E4=329.63,F4=349.23,G4=392,A4=440,B4=493.88,
+      C5=523.25,D5=587.33,E5=659.25,F5=698.46,G5=783.99,A5=880;
+
+const song=[
+  [G4,.75],[G4,.25],[A4,1],[G4,1],[C5,1],[B4,2],
+  [G4,.75],[G4,.25],[A4,1],[G4,1],[D5,1],[C5,2],
+  [G4,.75],[G4,.25],[G5,1],[E5,1],[C5,1],[B4,1],[A4,2],
+  [F5,.75],[F5,.25],[E5,1],[C5,1],[D5,1],[C5,2]
+];
+
+function playNote(ctx,freq,start,dur,gain){
+  if(!freq){return}
+  const osc=ctx.createOscillator();
+  const vol=ctx.createGain();
+  osc.connect(vol);vol.connect(ctx.destination);
+  osc.type='sine';
+  osc.frequency.setValueAtTime(freq,start);
+  vol.gain.setValueAtTime(0,start);
+  vol.gain.linearRampToValueAtTime(gain,start+0.02);
+  vol.gain.setValueAtTime(gain,start+dur*0.75);
+  vol.gain.linearRampToValueAtTime(0,start+dur*0.95);
+  osc.start(start);osc.stop(start+dur);
+
+  // Harmony — soft octave below
+  const osc2=ctx.createOscillator();
+  const vol2=ctx.createGain();
+  osc2.connect(vol2);vol2.connect(ctx.destination);
+  osc2.type='triangle';
+  osc2.frequency.setValueAtTime(freq/2,start);
+  vol2.gain.setValueAtTime(0,start);
+  vol2.gain.linearRampToValueAtTime(gain*0.25,start+0.03);
+  vol2.gain.linearRampToValueAtTime(0,start+dur*0.9);
+  osc2.start(start);osc2.stop(start+dur);
+
+  scheduledNodes.push(osc,osc2);
+}
+
+function scheduleSong(){
+  if(!audioCtx) return;
+  let t=audioCtx.currentTime+0.1;
+  for(const [freq,beats] of song){
+    const dur=beats*BEAT;
+    playNote(audioCtx,freq,t,dur,0.28);
+    t+=dur;
+  }
+  const total=song.reduce((s,[,b])=>s+b,0)*BEAT*1000;
+  loopTimer=setTimeout(()=>{if(isPlaying)scheduleSong()},total);
+}
+
+function startMusic(){
+  if(isPlaying) return;
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  isPlaying=true;
+  scheduleSong();
+  document.getElementById('iconPlay').style.display='none';
+  document.getElementById('iconPause').style.display='block';
+  document.getElementById('musicBars').classList.remove('paused');
+}
+
+function toggleMusic(){
+  if(!isPlaying){
+    startMusic();
+  } else {
+    isPlaying=false;
+    clearTimeout(loopTimer);
+    scheduledNodes.forEach(n=>{try{n.stop()}catch(e){}});
+    scheduledNodes=[];
+    document.getElementById('iconPlay').style.display='block';
+    document.getElementById('iconPause').style.display='none';
+    document.getElementById('musicBars').classList.add('paused');
+  }
+}
+
+// Autoplay — browsers block audio until first user interaction
+// So we try immediately, and if blocked, play on first click/touch
+function tryAutoplay(){
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume().then(()=>{
+    if(audioCtx.state==='running') startMusic();
+  });
+}
+window.addEventListener('load', tryAutoplay);
+// Fallback: play on first interaction if autoplay was blocked
+function onFirstInteraction(){
+  if(!isPlaying) startMusic();
+  document.removeEventListener('click', onFirstInteraction);
+  document.removeEventListener('touchstart', onFirstInteraction);
+}
+document.addEventListener('click', onFirstInteraction);
+document.addEventListener('touchstart', onFirstInteraction);
+
+</script>
+</body>
+</html>
